@@ -1,0 +1,18 @@
+# Django Library Management System Requirements
+
+# Core Django Framework
+Django>=5.1.0
+
+# GraphQL Support
+graphene-django>=3.2.0
+
+# Database (SQLite is included with Python)
+# No additional database packages needed for SQLite
+
+# Development and Testing (Optional)
+# django-debug-toolbar>=4.2.0  # Uncomment for debugging
+# pytest-django>=4.5.0         # Uncomment for testing
+
+# Production (Optional)
+# gunicorn>=21.2.0             # Uncomment for production deployment
+# whitenoise>=6.5.0            # Uncomment for static files in production

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .search-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d2e;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2e7d2e;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .book-card h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .book-card .author {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .book-card .details {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .book-card .availability {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .available {
+            background: #e8f5e8;
+            color: #2e7d2e;
+        }
+
+        .unavailable {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .stats h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+        }
+
+        .no-books {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Library Management System</h1>
+            <p>Manage your book collection with GraphQL API</p>
+        </div>
+        
+        <div class="content">
+            <div class="controls">
+                <div class="btn-group">
+                    <button class="btn" onclick="loadAllBooks()">📖 Load All Books</button>
+                    <button class="btn" onclick="createSampleBooks()">📚 Create Sample Books</button>
+                    <button class="btn" onclick="clearResults()">🗑️ Clear Results</button>
+                </div>
+                
+                <div class="search-section">
+                    <div class="form-group">
+                        <label for="searchTitle">Search by Title:</label>
+                        <input type="text" id="searchTitle" placeholder="Enter book title...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchAuthor">Search by Author:</label>
+                        <input type="text" id="searchAuthor" placeholder="Enter author name...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchYear">Search by Year:</label>
+                        <input type="number" id="searchYear" placeholder="Enter year...">
+                    </div>
+                    
+                    <button class="btn" onclick="searchBooks()" style="margin-top: 20px;">🔍 Search Books</button>
+                </div>
+            </div>
+
+            <div id="loading" class="loading">
+                <p>⏳ Loading books...</p>
+            </div>
+
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+
+            <div id="stats" class="stats" style="display: none;">
+                <h3>📊 Library Statistics</h3>
+                <div id="statsContent"></div>
+            </div>
+
+            <div id="booksContainer">
+                <div class="no-books">
+                    <p>👋 Welcome! Click "Load All Books" to see the library collection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GraphQL endpoint
+        const GRAPHQL_ENDPOINT = '/graphql/';
+
+        // Utility function to make GraphQL requests
+        async function graphqlRequest(query, variables = {}) {
+            showLoading(true);
+            hideMessages();
+            
+            try {
+                // Ensure variables is properly serializable
+                const cleanVariables = {};
+                for (const [key, value] of Object.entries(variables)) {
+                    if (value !== null && value !== undefined && value !== '') {
+                        cleanVariables[key] = value;
+                    }
+                }
+
+                const requestBody = JSON.stringify({
+                    query: query.trim(),
+                    variables: cleanVariables
+                });
+
+                console.log('GraphQL Request:', requestBody); // Debug log
+
+                const response = await fetch(GRAPHQL_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken(),
+                    },
+                    body: requestBody
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('GraphQL Response:', result); // Debug log
+                
+                if (result.errors) {
+                    throw new Error(result.errors.map(e => e.message).join(', '));
+                }
+                
+                return result.data;
+            } catch (error) {
+                console.error('GraphQL Error:', error);
+                showError('Error: ' + error.message);
+                throw error;
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Get CSRF token for Django
+        function getCSRFToken() {
+            const name = 'csrftoken';
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return '';
+        }
+
+        // Show/hide loading indicator
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = message;
+            error.classList.add('show');
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const success = document.getElementById('success');
+            success.textContent = message;
+            success.classList.add('show');
+        }
+
+        // Hide all messages
+        function hideMessages() {
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('success').classList.remove('show');
+        }
+
+        // Load all books
+        async function loadAllBooks() {
+            const query = `
+                query {
+                    allBooks {
+                        id
+                        title
+                        author
+                        publishedYear
+                        isbn
+                        copiesAvailable
+                        isAvailable
+                    }
+                }
+            `;
+
+            try {
+                const data = await graphqlRequest(query);
+                displayBooks(data.allBooks);
+                showSuccess(`Successfully loaded ${data.allBooks.length} books!`);
+            } catch (error) {
+                console.error('Error loading books:', error);
+            }
+        }
+
+        // Search books
+        async function searchBooks() {
+            const title = document.getElementById('searchTitle').value.trim();
+            const author = document.getElementById('searchAuthor').value.trim();
+            const year = document.getElementById('searchYear').value.trim();
+
+            if (!title && !author && !year) {
+                showError('Please enter at least one search criteria.');
+                return;
+            }
+
+            const variables = {};
+            if (title) variables.title = title;
+            if (author) variables.author = author;
+            if (year && !isNaN(parseInt(year))) variables.year = parseInt(year);
+
+            const query = `
+                query SearchBooks($title: String, $author: String, $year: Int) {
+                    searchBooks(title: $title, author: $author, year: $year) {
+                        id
+                        title
+                        author
+                        publishedYear
+                        isbn
+                        copiesAvailable
+                        isAvailable
+                    }
+                }
+            `;
+
+            try {
+                const data = await graphqlRequest(query, variables);
+                displayBooks(data.searchBooks);
+                showSuccess(`Found ${data.searchBooks.length} matching books!`);
+            } catch (error) {
+                console.error('Error searching books:', error);
+            }
+        }
+
+        // Display books in the UI
+        function displayBooks(books) {
+            const container = document.getElementById('booksContainer');
+            const statsDiv = document.getElementById('stats');
+            const statsContent = document.getElementById('statsContent');
+
+            if (books.length === 0) {
+                container.innerHTML = '<div class="no-books"><p>📭 No books found matching your criteria.</p></div>';
+                statsDiv.style.display = 'none';
+                return;
+            }
+
+            // Display statistics
+            const availableBooks = books.filter(book => book.isAvailable).length;
+            const totalCopies = books.reduce((sum, book) => sum + book.copiesAvailable, 0);
+            
+            statsContent.innerHTML = `
+                <p><strong>Total Books:</strong> ${books.length} | <strong>Available:</strong> ${availableBooks} | <strong>Total Copies:</strong> ${totalCopies}</p>
+            `;
+            statsDiv.style.display = 'block';
+
+            // Display books grid
+            container.innerHTML = `
+                <div class="books-grid">
+                    ${books.map(book => `
+                        <div class="book-card">
+                            <h3>${escapeHtml(book.title)}</h3>
+                            <div class="author">by ${escapeHtml(book.author)}</div>
+                            <div class="details">
+                                <p><strong>Year:</strong> ${book.publishedYear}</p>
+                                <p><strong>ISBN:</strong> ${escapeHtml(book.isbn)}</p>
+                                <p><strong>Copies:</strong> ${book.copiesAvailable}</p>
+                            </div>
+                            <div class="availability ${book.isAvailable ? 'available' : 'unavailable'}">
+                                ${book.isAvailable ? '✅ Available' : '❌ Not Available'}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Utility function to escape HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // Create sample books for testing
+        async function createSampleBooks() {
+            const sampleBooks = [
+                { title: "The Great Gatsby", author: "F. Scott Fitzgerald", publishedYear: 1925, isbn: "9780743273565", copiesAvailable: 3 },
+                { title: "To Kill a Mockingbird", author: "Harper Lee", publishedYear: 1960, isbn: "9780061120084", copiesAvailable: 5 },
+                { title: "1984", author: "George Orwell", publishedYear: 1949, isbn: "9780452284234", copiesAvailable: 2 },
+                { title: "Pride and Prejudice", author: "Jane Austen", publishedYear: 1813, isbn: "9780141439518", copiesAvailable: 4 },
+                { title: "Harry Potter and the Philosopher's Stone", author: "J.K. Rowling", publishedYear: 1997, isbn: "9780747532699", copiesAvailable: 7 }
+            ];
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const book of sampleBooks) {
+                const createMutation = `
+                    mutation CreateBook($title: String!, $author: String!, $publishedYear: Int!, $isbn: String!, $copiesAvailable: Int) {
+                        createBook(
+                            title: $title,
+                            author: $author,
+                            publishedYear: $publishedYear,
+                            isbn: $isbn,
+                            copiesAvailable: $copiesAvailable
+                        ) {
+                            book {
+                                id
+                                title
+                            }
+                            ok
+                            error
+                        }
+                    }
+                `;
+
+                try {
+                    const data = await graphqlRequest(createMutation, book);
+                    if (data.createBook.ok) {
+                        successCount++;
+                        console.log(`Created: ${book.title}`);
+                    } else {
+                        errorCount++;
+                        console.log(`Error creating ${book.title}: ${data.createBook.error}`);
+                    }
+                } catch (error) {
+                    errorCount++;
+                    console.error(`Failed to create ${book.title}:`, error);
+                }
+            }
+
+            if (successCount > 0) {
+                showSuccess(`Successfully created ${successCount} sample books!`);
+                // Automatically load books after creation
+                setTimeout(() => loadAllBooks(), 1000);
+            } else {
+                showError(`Failed to create sample books. ${errorCount} errors occurred.`);
+            }
+        }
+
+        // Clear results
+        function clearResults() {
+            const container = document.getElementById('booksContainer');
+            const statsDiv = document.getElementById('stats');
+            
+            container.innerHTML = '<div class="no-books"><p>👋 Welcome! Click "Load All Books" to see the library collection.</p></div>';
+            statsDiv.style.display = 'none';
+            
+            // Clear search inputs
+            document.getElementById('searchTitle').value = '';
+            document.getElementById('searchAuthor').value = '';
+            document.getElementById('searchYear').value = '';
+            
+            hideMessages();
+            showSuccess('Results cleared successfully!');
+        }
+
+        // Add event listeners for Enter key on search inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInputs = ['searchTitle', 'searchAuthor', 'searchYear'];
+            searchInputs.forEach(id => {
+                document.getElementById(id).addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchBooks();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
